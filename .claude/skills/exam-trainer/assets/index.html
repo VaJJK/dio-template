@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examiner</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;margin:0;background:#f6f6f4;color:#1b1b1b}
+main{max-width:720px;margin:0 auto;padding:12px}
+button{font:inherit;padding:8px 14px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer;margin:4px 4px 4px 0}
+button.on{background:#1b1b1b;color:#fff}
+.card{display:block;background:#fff;border:1px solid #bbb;border-radius:8px;padding:14px;margin:10px 0}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
+.q{font-size:20px;font-weight:600}
+.bar{height:10px;background:#ddd;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<main><nav id="nav"></nav><div id="view">loading …</div></main>
+<script>
+let S, tab = "topics", x = {q: null, a: "", r: null, busy: false, follow: ""};
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const color = p => p >= S.pass ? "#2d7a2d" : p >= S.weak ? "#b26a00" : "#b22";
+const dot = q => !S.sr[q] ? "⚪" : S.sr[q].percent >= S.pass ? "🟢" : S.sr[q].percent >= S.weak ? "🟡" : "🔴";
+const list = (h, l) => (l || []).length ? `<p><b>${h}</b></p><ul>${l.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
+async function load() { S = await (await fetch("/api/state")).json(); document.title = S.title; render(); }
+function go(t) { tab = t; load(); }
+async function next(q) {
+  if (!q) q = (await (await fetch("/api/next?last=" + encodeURIComponent(x.q || ""))).json()).question;
+  x = {q, a: "", r: null, busy: false, follow: ""}; tab = "examiner"; render();
+}
+function follow() { x = {q: x.q, a: "", r: null, busy: false, follow: x.r.followup}; render(); }
+async function send() {
+  if (!x.a.trim() || x.busy) return;
+  const mine = x; mine.busy = true; render();
+  try { mine.r = await (await fetch("/api/answer", {method: "POST", body: JSON.stringify({question: mine.q, answer: mine.a, followup: mine.follow})})).json(); }
+  catch (e) { mine.r = {error: "Server not reachable"}; }
+  mine.busy = false; if (x === mine) load();
+}
+function result(r) {
+  if (!r) return "";
+  if (r.error) return `<p style="color:#b22">${esc(r.error)}</p>`;
+  const p = r.percent, w = p >= 75 ? "solid" : p >= S.pass ? "passed" : p >= S.weak ? "borderline, follow-ups would come" : "still open";
+  return `<hr><b style="color:${color(p)};font-size:22px">${p} %: ${w}</b><div class="bar"><i style="width:${p}%;background:${color(p)}"></i></div>
+  ${list("Wrong", r.wrong)}${list("You had", r.good)}${list("Partial", r.partial)}${list("Not yet mentioned", r.missing)}
+  ${r.example ? `<p><b>How you could have said it</b><br>${esc(r.example)}</p>` : ""}
+  ${r.followup ? `<p><b>Follow-up:</b> ${esc(r.followup)}</p><button onclick="follow()">Answer follow-up</button>` : ""}`;
+}
+function render() {
+  $("#nav").innerHTML = [["topics", "Basics"], ["examiner", "Examiner"], ["status", "Status"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')">${t}</button>`).join("");
+  let h = "";
+  if (tab === "topics") {
+    h = S.topics.map((t, i) => `<details class="card"><summary><b>${dot(t.question)} ${esc(t.topic)}</b></summary><ul>${t.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    ${t.image ? `<img src="/images/${encodeURIComponent(t.image)}" alt="">` : ""}<br><button onclick="next(S.topics[${i}].question)">Quiz me on this</button></details>`).join("");
+  } else if (tab === "examiner") {
+    h = !x.q ? `<div class="card">Basics first, then application. Answer as you would orally.<br><button onclick="next()">First question</button></div>`
+      : `<div class="card"><div class="q">${esc(x.q)}</div>${x.follow ? `<p><b>Follow-up:</b> ${esc(x.follow)}</p>` : ""}
+      <textarea rows="7" oninput="x.a=this.value" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))send()" placeholder="Ctrl+Enter sends">${esc(x.a)}</textarea>
+      <button onclick="send()">${x.busy ? "grading …" : "Send"}</button><button onclick="next()">Next question</button>${result(x.r)}</div>`;
+  } else {
+    const e = Object.entries(S.sr).sort((a, b) => a[1].percent - b[1].percent);
+    h = `<p>${e.length} of ${S.total} questions practiced</p>` + e.map(([q, s]) => `<div class="card">${dot(q)} ${esc(q)} <b>${s.percent} %</b> (${s.count}×)${s.percent < S.pass && s.missed.length ? `<br><small>missed: ${s.missed.map(esc).join(" · ")}</small>` : ""}</div>`).join("");
+  }
+  $("#view").innerHTML = h;
+}
+load();
+</script>
+</body>
+</html>

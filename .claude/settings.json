@@ -1,0 +1,61 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push:*)",
+      "Edit(./.githooks/**)",
+      "Edit(./.claude-git-remote-allowlist)",
+      "Edit(./scripts/git-safe-push.sh)",
+      "Edit(./scripts/protected-path-guard.py)",
+      "Edit(./.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/protected-path-guard.py",
+            "timeout": 10,
+            "statusMessage": "Checking protected paths..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/build_graph.py >/dev/null 2>&1; python3 scripts/build_adr_index.py >/dev/null 2>&1 || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/build_graph.py >/dev/null 2>&1; python3 scripts/build_adr_index.py >/dev/null 2>&1 || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 scripts/state_update.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

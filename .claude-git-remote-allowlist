@@ -1,0 +1,14 @@
+# Hostnames or IPs that scripts/git-safe-push.sh should treat as safe
+# local/NAS remotes, one per line, comments start with #.
+#
+# You only need this if your NAS/local git host doesn't already match
+# the automatic checks (localhost, *.local, 127.0.0.0/8, 10.0.0.0/8,
+# 172.16.0.0/12, 192.168.0.0/16) in scripts/git-safe-push.sh.
+#
+# Known public git hosts (github.com, gitlab.com, bitbucket.org, ...)
+# are hard-blocked in that script and CANNOT be enabled by adding them
+# here. That block is intentional and not meant to be worked around.
+#
+# Example:
+# nas01
+# git.internal.example

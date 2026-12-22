@@ -1,0 +1,10 @@
+{
+ "title": "Example: Photosynthesis",
+ "model": "haiku",
+ "sources": [],
+ "topics": [
+  {"topic": "Inputs", "question": "Name the three inputs of photosynthesis.", "points": ["Light", "Water", "Carbon dioxide"]},
+  {"topic": "Where it happens", "question": "Name the three structures involved, from the cell part down.", "points": ["Chloroplast", "Thylakoid membranes: light-dependent reactions", "Stroma: Calvin cycle"]}
+ ],
+ "application": ["A plant is kept in the dark for a week. Which stage stops first, and why?"]
+}

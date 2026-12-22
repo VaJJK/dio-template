@@ -1,0 +1,14 @@
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+.idea/
+.venv/
+__pycache__/
+.DS_Store
+# generated, rebuilt by hooks
+_GRAPH.md
+_STATE.md
+.claude/settings.local.json
+_GRAPH.dot
+_GRAPH.svg

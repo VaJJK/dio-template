@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Blocks any `git push` to a non-local remote, whoever started it (ADR 0003).
+# git calls this with $1 = remote name, $2 = remote URL. Only `--no-verify` skips it.
+set -euo pipefail
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+ALLOWLIST_FILE="$REPO_ROOT/.claude-git-remote-allowlist"
+source "$REPO_ROOT/scripts/git-safe-push.sh"
+check_remote "$1" "$2"
