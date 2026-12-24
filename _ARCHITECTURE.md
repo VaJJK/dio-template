@@ -27,6 +27,8 @@ sequenceDiagram
     H->>F: build_graph.py, build_adr_index.py
     C->>H: PreToolUse (Read, Grep, Bash)
     H-->>C: protected-path-guard.py allows or denies
+    C->>H: UserPromptSubmit
+    H-->>C: suggest_notes.py names matching notes (word search, or hybrid with DIO_HYBRID=1)
     C->>F: Write or Edit a note
     C->>H: PostToolUse
     H->>F: rebuild _GRAPH.md and ADR index

@@ -12,3 +12,4 @@ One file per decision, immutable once accepted, superseded rather than edited. S
 | [0005](0005-generated-graph.md) | Generate a compact graph index for session start | accepted | 2026-01-01 |  |
 | [0006](0006-brave-crawl.md) | Read web pages through a throwaway headless Brave | accepted | 2026-01-01 |  |
 | [0007](0007-exam-trainer.md) | Build exam trainers as a skill with a local web page | accepted | 2026-01-01 |  |
+| [0008](0008-note-hint-hook.md) | Hint at existing notes on each prompt, hybrid search as a switch | accepted | 2026-12-25 |  |

@@ -38,13 +38,14 @@ Every note has frontmatter with a `type`. The PARA folders, `Goals` and `Knowled
 See `_ARCHITECTURE.md` for diagrams. Short version:
 
 - `SessionStart` and after each note edit: `scripts/build_graph.py` writes `_GRAPH.md`, `scripts/build_adr_index.py` writes `docs/adr/README.md`.
+- On each prompt: `scripts/suggest_notes.py` names up to three existing notes that match it (file name and date only, ADR 0008). Default is a word search with the standard library. `DIO_HYBRID=1` adds local embeddings through Ollama, set it in `.claude/settings.local.json` as `{"env": {"DIO_HYBRID": "1"}}`. Its silence threshold was tuned on one private vault, so check the hints on yours before you trust it.
 - Before `Read`, `Grep` and `Bash`: `scripts/protected-path-guard.py` denies protected files. It is a pattern match, best effort, not a sandbox: a relative path inside a `cd` chain or a command that builds the path at run time still gets past it.
 - On `Stop`: `scripts/state_update.py` appends a one-line summary to `_STATE.md` (needs the `claude` CLI on the PATH). Each turn costs one small model call and sends an excerpt of the turn to the model.
 - `git push` is denied for the agent by a prefix rule (`git -C . push` slips past it, the pre-push hook still catches it). `scripts/git-safe-push.sh` and `.githooks/pre-push` allow only local and private-network remotes and the hosts you list; known public hosts cannot be allowlisted.
 
 ## Prerequisites
 
-Python 3, git, the `claude` CLI. Optional: Brave (`/snap/bin/brave`, for `brave-crawl`), Graphviz (`build_graph_dot.py`), Obsidian.
+Python 3, git, the `claude` CLI. Optional: Brave (`/snap/bin/brave`, for `brave-crawl`), Graphviz (`build_graph_dot.py`), Obsidian, [Ollama](https://ollama.com) with `ollama pull qwen3-embedding:0.6b` for `DIO_HYBRID=1`.
 
 ## Setup
 
@@ -56,7 +57,7 @@ git config core.hooksPath .githooks
 mkdir -p ~/.config/vault-template
 touch ~/.config/vault-template/protected_paths.txt   # one absolute path per line
 python3 scripts/build_graph.py && python3 scripts/build_adr_index.py
-python3 scripts/state_update.py --test && python3 scripts/test_guards.py
+python3 scripts/state_update.py --test && python3 scripts/test_guards.py && python3 scripts/suggest_notes.py --test
 ```
 
 The agent is not allowed to edit `.claude/settings.json`, the guard scripts, `.githooks` or the allowlist, you edit those yourself. Open the folder in Obsidian and in Claude Code. Rewrite `CLAUDE.md` to your taste, it is the agent's manual. In Obsidian set the template folder to `Templates` (`{{title}}` and `{{date}}` are filled by the core Templates plugin). Person notes have no fixed folder, put them next to the project or area they belong to. Delete the example notes when you have real ones (`Example Project`, `Example Area`, `Example Resource`, `Example Goal`, `Example Paper`, `Example Concept`, `Fleeting Example`, `Journal/2026-01-01.md`) and remove their lines from the MOCs, `Home.md` and `0-Inbox/_Inbox.md`.
